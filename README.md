@@ -39,7 +39,7 @@ La idea era que transferir algo fuera tan rápido como copiar y pegar, sin abrir
 
 Descarga `ClipSyncSetup.exe` desde [Releases](https://github.com/ghostfck/clipsync/releases), instálalo y ábrelo. Quedará en la bandeja del sistema, junto al reloj. Al abrirlo por primera vez, se genera tu PIN: lo verás en Ajustes.
 
-> **Nota sobre Windows SmartScreen:** Al ser un proyecto independiente sin certificado de firma comercial, Windows puede mostrar el aviso *"Windows protegió su PC"*. Es normal: puedes pulsar **Más información → Ejecutar de todas formas**, verificar el archivo con `SHA256SUMS.txt` en Releases o compilarlo tú mismo desde el código.
+> **Nota sobre Windows SmartScreen:** Al ser un proyecto independiente sin certificado de firma comercial, Windows puede mostrar el aviso *"Windows protegió su PC"*. Es normal: puedes pulsar **Más información → Ejecutar de todas formas**, verificar el archivo con el hash SHA-256 en las notas del Release o compilarlo tú mismo desde el código.
 
 ### 2. Instala la app en tu teléfono
 
