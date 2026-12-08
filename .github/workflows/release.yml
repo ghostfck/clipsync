@@ -175,30 +175,12 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Compute SHA-256 digests for release metadata
-        id: digests
-        run: |
-          cd release-assets
-          WIN_SHA=$(sha256sum ClipSyncSetup.exe | awk '{print $1}')
-          APK_SHA=$(sha256sum ClipSync.apk | awk '{print $1}')
-          cat <<EOF > release_body.md
-          <details>
-          <summary>Verificación SHA-256</summary>
-
-          \`\`\`text
-          ${WIN_SHA}  ClipSyncSetup.exe
-          ${APK_SHA}  ClipSync.apk
-          \`\`\`
-          </details>
-          EOF
-
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: ClipSync ${{ steps.meta.outputs.tag }}
           generate_release_notes: true
-          body_path: release-assets/release_body.md
           files: |
             release-assets/ClipSyncSetup.exe
             release-assets/ClipSync.apk
