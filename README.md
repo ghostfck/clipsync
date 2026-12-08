@@ -33,10 +33,13 @@ La idea era que transferir algo fuera tan rápido como copiar y pegar, sin abrir
 3. Con el PIN activo, todo lo que viaja entre tus dispositivos va cifrado de extremo a extremo (AES-256-GCM). Sin PIN, la app te avisa que el tráfico iría en claro, así que mejor no lo vacíes.
 4. Nada pasa por internet: no hay nube, no hay cuentas y no hay servidores externos. Si tu Wi-Fi se cae, ClipSync simplemente espera.
 
+## Instalación
 
 ### 1. Instala la app en tu PC
 
 Descarga `ClipSyncSetup.exe` desde [Releases](https://github.com/ghostfck/clipsync/releases), instálalo y ábrelo. Quedará en la bandeja del sistema, junto al reloj. Al abrirlo por primera vez, se genera tu PIN: lo verás en Ajustes.
+
+> **Nota sobre Windows SmartScreen:** Al ser un proyecto independiente sin certificado de firma comercial, Windows puede mostrar el aviso *"Windows protegió su PC"*. Es normal: puedes pulsar **Más información → Ejecutar de todas formas**, verificar el archivo con `SHA256SUMS.txt` en Releases o compilarlo tú mismo desde el código.
 
 ### 2. Instala la app en tu teléfono
 
