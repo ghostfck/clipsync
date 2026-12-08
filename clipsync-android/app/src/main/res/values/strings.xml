@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClipSync</string>
+    <string name="action_copy_to_clipsync">Copiar a ClipSync</string>
+    <string name="notif_channel_name">Sincronización de portapapeles</string>
+    <string name="notif_channel_desc">Mantiene la conexión local con tu PC para recibir texto copiado.</string>
+</resources>

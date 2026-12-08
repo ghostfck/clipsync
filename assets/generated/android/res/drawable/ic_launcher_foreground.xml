@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="25.2"
+        android:translateY="25.2"
+        android:scaleX="0.225"
+        android:scaleY="0.225">
+        <!-- Top clip pill -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M93,34 L131,34 A13,13 0 0 1 144,47 L144,47 A13,13 0 0 1 131,60 L93,60 A13,13 0 0 1 80,47 L80,47 A13,13 0 0 1 93,34 Z" />
+        <!-- Back clipboard L-frame -->
+        <path
+            android:pathData="M168,78 L168,74 A18,18 0 0 0 150,56 L74,56 A18,18 0 0 0 56,74 L56,178 A18,18 0 0 0 74,196 L82,196"
+            android:strokeWidth="20"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <!-- Front synced sheet with negative-space lines -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M128,96 L186,96 A24,24 0 0 1 210,120 L210,198 A24,24 0 0 1 186,222 L128,222 A24,24 0 0 1 104,198 L104,120 A24,24 0 0 1 128,96 Z M132,142 L182,142 A9,9 0 0 1 182,160 L132,160 A9,9 0 0 1 132,142 Z M132,174 L164,174 A9,9 0 0 1 164,192 L132,192 A9,9 0 0 1 132,174 Z" />
+    </group>
+</vector>

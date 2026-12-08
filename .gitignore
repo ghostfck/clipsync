@@ -1,0 +1,26 @@
+# Python / Windows
+clipsync-windows/.venv/
+clipsync-windows/build/
+clipsync-windows/dist/
+clipsync-windows/installer/Output/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Android / Gradle
+clipsync-android/.gradle/
+clipsync-android/.idea/
+clipsync-android/local.properties
+clipsync-android/**/build/
+clipsync-android/output/
+*.iml
+
+# Binarios compilados y secretos
+*.apk
+*.exe
+.env
+*.jks
+*.keystore
+
+# Estado interno local
+PROJECT_STATE.md

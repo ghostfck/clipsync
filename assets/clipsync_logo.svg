@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>ClipSync Logo — Doble Hoja</title>
+  <defs>
+    <clipPath id="tileClip">
+      <rect x="24" y="24" width="464" height="464" rx="116"/>
+    </clipPath>
+    <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="52"/>
+    </filter>
+    <filter id="markShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1E293B" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Pastel Sky base with soft layered blur depth -->
+  <g clip-path="url(#tileClip)">
+    <rect x="24" y="24" width="464" height="464" fill="#73A7D8"/>
+    <circle cx="116" cy="98" r="190" fill="#AAD4F8" opacity="0.85" filter="url(#softBlur)"/>
+    <circle cx="404" cy="418" r="176" fill="#5084B8" opacity="0.72" filter="url(#softBlur)"/>
+    <!-- Subtle frosted inner glass layer -->
+    <rect x="64" y="64" width="384" height="384" rx="84"
+          fill="#FFFFFF" fill-opacity="0.10"
+          stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="4"/>
+  </g>
+
+  <!-- Pure white minimalist "Doble Hoja" mark (centered, scaled cleanly inside tile) -->
+  <g transform="translate(96 96) scale(1.25)" filter="url(#markShadow)">
+    <!-- Top clip pill seated on back clipboard -->
+    <rect x="80" y="34" width="64" height="26" rx="13" fill="#FFFFFF"/>
+    <!-- Back clipboard L-frame with rounded terminals -->
+    <path fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"
+          d="M 168 78 V 74 A 18 18 0 0 0 150 56 H 74 A 18 18 0 0 0 56 74 V 178 A 18 18 0 0 0 74 196 H 82"/>
+    <!-- Front synced sheet emerging forward -->
+    <path fill="#FFFFFF" fill-rule="evenodd" d="
+      M 128 96
+      H 186
+      A 24 24 0 0 1 210 120
+      V 198
+      A 24 24 0 0 1 186 222
+      H 128
+      A 24 24 0 0 1 104 198
+      V 120
+      A 24 24 0 0 1 128 96
+      Z
+      M 132 142
+      H 182
+      A 9 9 0 0 1 182 160
+      H 132
+      A 9 9 0 0 1 132 142
+      Z
+      M 132 174
+      H 164
+      A 9 9 0 0 1 164 192
+      H 132
+      A 9 9 0 0 1 132 174
+      Z
+    "/>
+  </g>
+</svg>

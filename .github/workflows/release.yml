@@ -1,0 +1,204 @@
+name: Build & Release ClipSync
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Etiqueta de versión para el Release (ej. v2.5)'
+        required: true
+        default: 'v2.5'
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Windows (Tests + ClipSyncSetup.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: clipsync-windows/requirements.txt
+
+      - name: Install Python dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r clipsync-windows/requirements.txt pytest
+
+      - name: Sync version into clipsync/__init__.py
+        shell: pwsh
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          $rawTag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ($env:INPUT_TAG) { $env:INPUT_TAG } else { 'v2.0.0' }
+          $ver = $rawTag.TrimStart('v', 'V')
+          $initPath = "clipsync-windows\clipsync\__init__.py"
+          $content = Get-Content $initPath -Raw
+          $updated = $content -replace '__version__\s*=\s*"[^"]+"', "__version__ = `"$ver`""
+          Set-Content -Path $initPath -Value $updated -NoNewline
+
+      - name: Run unit tests
+        shell: pwsh
+        working-directory: clipsync-windows
+        run: pytest -v
+
+      - name: Regenerate icons
+        shell: pwsh
+        run: python assets/generate_assets.py
+
+      - name: Build Windows app with PyInstaller
+        shell: pwsh
+        working-directory: clipsync-windows
+        run: python -m PyInstaller --noconfirm --clean installer/clipsync.spec
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build ClipSyncSetup.exe with Inno Setup
+        shell: pwsh
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          $rawTag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } elseif ($env:INPUT_TAG) { $env:INPUT_TAG } else { 'v2.0.0' }
+          $ver = $rawTag.TrimStart('v')
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe no encontrado." }
+          & $iscc "/DMyAppVersion=$ver" "clipsync-windows\installer\ClipSync.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup falló." }
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: clipsync-windows/installer/Output/ClipSyncSetup.exe
+          if-no-files-found: error
+
+  build-android:
+    name: Android (ClipSync.apk firmado)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Android signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Faltan Secrets de firma de Android (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). Configuralos en Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/clipsync-release.jks"
+
+      - name: Build signed Release APK
+        working-directory: clipsync-android
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/clipsync-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          RAW_TAG="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            RAW_TAG="${INPUT_TAG:-v2.0}"
+          fi
+          export ANDROID_VERSION_NAME="${RAW_TAG#v}"
+          export ANDROID_VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          mkdir -p output
+          cp app/build/outputs/apk/release/app-release.apk output/ClipSync.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: clipsync-android/output/ClipSync.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="${INPUT_TAG:-v2.0}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Compute SHA-256 digests for release metadata
+        id: digests
+        run: |
+          cd release-assets
+          WIN_SHA=$(sha256sum ClipSyncSetup.exe | awk '{print $1}')
+          APK_SHA=$(sha256sum ClipSync.apk | awk '{print $1}')
+          cat <<EOF > release_body.md
+          <details>
+          <summary>Verificación SHA-256</summary>
+
+          \`\`\`text
+          ${WIN_SHA}  ClipSyncSetup.exe
+          ${APK_SHA}  ClipSync.apk
+          \`\`\`
+          </details>
+          EOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ClipSync ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          body_path: release-assets/release_body.md
+          files: |
+            release-assets/ClipSyncSetup.exe
+            release-assets/ClipSync.apk
